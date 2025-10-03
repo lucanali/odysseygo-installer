@@ -57,9 +57,11 @@ RUN mkdir -p /odysseygo/odyssey-node \
     /odysseygo/db \
     /var/log/odysseygo
 
-# Copy entrypoint script before switching to non-root user
+# Copy entrypoint scripts before switching to non-root user
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
+COPY entrypoint-multi-node.sh /docker/entrypoint-multi-node.sh
+COPY generate-keys.sh /docker/generate-keys.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh /docker/entrypoint-multi-node.sh /docker/generate-keys.sh
 
 # Add a non-root user
 RUN useradd -m odysseygo && \
@@ -103,14 +105,19 @@ RUN if [ -z "$LOCAL_BINARY_PATH" ]; then \
 
 RUN ls -la
 
-# Expose necessary ports
-EXPOSE 9650 9651
+# Expose necessary ports for multi-node setup
+# Node 1: RPC 9650, P2P 9651
+# Node 2: RPC 9652, P2P 9653  
+# Node 3: RPC 9654, P2P 9655
+# Node 4: RPC 9656, P2P 9657
+# Node 5: RPC 9658, P2P 9659
+EXPOSE 9650 9651 9652 9653 9654 9655 9656 9657 9658 9659
 
 # Define volumes for persistent data
 # VOLUME ["/odysseygo/.odysseygo", "/odysseygo/odyssey-node", "/odysseygo/db", "/var/log/odysseygo"]
 
-# Set the entrypoint
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+# Set the entrypoint (default to multi-node, can be overridden)
+ENTRYPOINT ["/docker/entrypoint-multi-node.sh"]
 
 # Optional: Healthcheck
 # HEALTHCHECK --interval=60s --timeout=30s --start-period=5s --retries=3 \

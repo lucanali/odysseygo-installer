@@ -1,0 +1,270 @@
+services:
+  # Key generation service (runs once to generate all node keys)
+  key-generator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - LOCAL_BINARY_PATH=${LOCAL_BINARY_PATH:-}
+        - ODOMYSGO_VERSION_ARG=${ODOMYSGO_VERSION:-1.10.11}
+    platform: linux/amd64
+    user: root
+    volumes:
+      - "./shared:/shared"
+    entrypoint: ["bash", "/docker/generate-keys.sh"]
+    networks:
+      - odyssey-multi
+
+  # Node 1
+  odysseygo-node1:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - LOCAL_BINARY_PATH=${LOCAL_BINARY_PATH:-}
+        - ODOMYSGO_VERSION_ARG=${ODOMYSGO_VERSION:-1.10.11}
+    platform: linux/amd64
+    user: root
+    restart: unless-stopped
+    environment:
+      - NETWORK=${NETWORK:-123456}
+      - RPC_ACCESS=${RPC_ACCESS:-private}
+      - STATE_SYNC=${STATE_SYNC:-off}
+      - IP_MODE=${IP_MODE:-dynamic}
+      - PUBLIC_IP=${PUBLIC_IP:-}
+      - DB_DIR=${DB_DIR:-/odysseygo/db}
+      - LOG_LEVEL_NODE=${LOG_LEVEL_NODE:-info}
+      - LOG_LEVEL_DCHAIN=${LOG_LEVEL_DCHAIN:-info}
+      - INDEX_ENABLED=${INDEX_ENABLED:-true}
+      - ARCHIVAL_MODE=${ARCHIVAL_MODE:-false}
+      - ADMIN_API=${ADMIN_API:-false}
+      - ETH_DEBUG_RPC=${ETH_DEBUG_RPC:-true}
+      - NODE_INDEX=1
+    volumes:
+      - "./shared:/shared"
+      - "./data/data1/.odysseygo:/root/.odysseygo"
+      - "./data/data1/db:/odysseygo/db"
+      - "./logs/node1:/var/log/odysseygo"
+    ports:
+      - "9650:9650"  # RPC
+      - "9651:9651"  # P2P
+    command: ["/docker/entrypoint-multi-node.sh"]
+    depends_on:
+      key-generator:
+        condition: service_completed_successfully
+    networks:
+      - odyssey-multi
+    healthcheck:
+      test: >
+        curl -sf -H "Content-Type: application/json" -X POST \
+          --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["latest", true],"id":1}' \
+          http://127.0.0.1:9650/ext/bc/D/rpc || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Node 2
+  odysseygo-node2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - LOCAL_BINARY_PATH=${LOCAL_BINARY_PATH:-}
+        - ODOMYSGO_VERSION_ARG=${ODOMYSGO_VERSION:-1.10.11}
+    platform: linux/amd64
+    user: root
+    restart: unless-stopped
+    environment:
+      - NETWORK=${NETWORK:-123456}
+      - RPC_ACCESS=${RPC_ACCESS:-private}
+      - STATE_SYNC=${STATE_SYNC:-off}
+      - IP_MODE=${IP_MODE:-dynamic}
+      - PUBLIC_IP=${PUBLIC_IP:-}
+      - DB_DIR=${DB_DIR:-/odysseygo/db}
+      - LOG_LEVEL_NODE=${LOG_LEVEL_NODE:-info}
+      - LOG_LEVEL_DCHAIN=${LOG_LEVEL_DCHAIN:-info}
+      - INDEX_ENABLED=${INDEX_ENABLED:-true}
+      - ARCHIVAL_MODE=${ARCHIVAL_MODE:-false}
+      - ADMIN_API=${ADMIN_API:-false}
+      - ETH_DEBUG_RPC=${ETH_DEBUG_RPC:-true}
+      - NODE_INDEX=2
+    volumes:
+      - "./shared:/shared"
+      - "./data/data2/.odysseygo:/root/.odysseygo"
+      - "./data/data2/db:/odysseygo/db"
+      - "./logs/node2:/var/log/odysseygo"
+    ports:
+      - "9652:9652"  # RPC
+      - "9653:9653"  # P2P
+    command: ["/docker/entrypoint-multi-node.sh"]
+    depends_on:
+      key-generator:
+        condition: service_completed_successfully
+    networks:
+      - odyssey-multi
+    healthcheck:
+      test: >
+        curl -sf -H "Content-Type: application/json" -X POST \
+          --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["latest", true],"id":1}' \
+          http://127.0.0.1:9652/ext/bc/D/rpc || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Node 3
+  odysseygo-node3:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - LOCAL_BINARY_PATH=${LOCAL_BINARY_PATH:-}
+        - ODOMYSGO_VERSION_ARG=${ODOMYSGO_VERSION:-1.10.11}
+    platform: linux/amd64
+    user: root
+    restart: unless-stopped
+    environment:
+      - NETWORK=${NETWORK:-123456}
+      - RPC_ACCESS=${RPC_ACCESS:-private}
+      - STATE_SYNC=${STATE_SYNC:-off}
+      - IP_MODE=${IP_MODE:-dynamic}
+      - PUBLIC_IP=${PUBLIC_IP:-}
+      - DB_DIR=${DB_DIR:-/odysseygo/db}
+      - LOG_LEVEL_NODE=${LOG_LEVEL_NODE:-info}
+      - LOG_LEVEL_DCHAIN=${LOG_LEVEL_DCHAIN:-info}
+      - INDEX_ENABLED=${INDEX_ENABLED:-true}
+      - ARCHIVAL_MODE=${ARCHIVAL_MODE:-false}
+      - ADMIN_API=${ADMIN_API:-false}
+      - ETH_DEBUG_RPC=${ETH_DEBUG_RPC:-true}
+      - NODE_INDEX=3
+    volumes:
+      - "./shared:/shared"
+      - "./data/data3/.odysseygo:/root/.odysseygo"
+      - "./data/data3/db:/odysseygo/db"
+      - "./logs/node3:/var/log/odysseygo"
+    ports:
+      - "9654:9654"  # RPC
+      - "9655:9655"  # P2P
+    command: ["/docker/entrypoint-multi-node.sh"]
+    depends_on:
+      key-generator:
+        condition: service_completed_successfully
+    networks:
+      - odyssey-multi
+    healthcheck:
+      test: >
+        curl -sf -H "Content-Type: application/json" -X POST \
+          --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["latest", true],"id":1}' \
+          http://127.0.0.1:9654/ext/bc/D/rpc || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Node 4
+  odysseygo-node4:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - LOCAL_BINARY_PATH=${LOCAL_BINARY_PATH:-}
+        - ODOMYSGO_VERSION_ARG=${ODOMYSGO_VERSION:-1.10.11}
+    platform: linux/amd64
+    user: root
+    restart: unless-stopped
+    environment:
+      - NETWORK=${NETWORK:-123456}
+      - RPC_ACCESS=${RPC_ACCESS:-private}
+      - STATE_SYNC=${STATE_SYNC:-off}
+      - IP_MODE=${IP_MODE:-dynamic}
+      - PUBLIC_IP=${PUBLIC_IP:-}
+      - DB_DIR=${DB_DIR:-/odysseygo/db}
+      - LOG_LEVEL_NODE=${LOG_LEVEL_NODE:-info}
+      - LOG_LEVEL_DCHAIN=${LOG_LEVEL_DCHAIN:-info}
+      - INDEX_ENABLED=${INDEX_ENABLED:-true}
+      - ARCHIVAL_MODE=${ARCHIVAL_MODE:-false}
+      - ADMIN_API=${ADMIN_API:-false}
+      - ETH_DEBUG_RPC=${ETH_DEBUG_RPC:-true}
+      - NODE_INDEX=4
+    volumes:
+      - "./shared:/shared"
+      - "./data/data4/.odysseygo:/root/.odysseygo"
+      - "./data/data4/db:/odysseygo/db"
+      - "./logs/node4:/var/log/odysseygo"
+    ports:
+      - "9656:9656"  # RPC
+      - "9657:9657"  # P2P
+    command: ["/docker/entrypoint-multi-node.sh"]
+    depends_on:
+      key-generator:
+        condition: service_completed_successfully
+    networks:
+      - odyssey-multi
+    healthcheck:
+      test: >
+        curl -sf -H "Content-Type: application/json" -X POST \
+          --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["latest", true],"id":1}' \
+          http://127.0.0.1:9656/ext/bc/D/rpc || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Node 5
+  odysseygo-node5:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - LOCAL_BINARY_PATH=${LOCAL_BINARY_PATH:-}
+        - ODOMYSGO_VERSION_ARG=${ODOMYSGO_VERSION:-1.10.11}
+    platform: linux/amd64
+    user: root
+    restart: unless-stopped
+    environment:
+      - NETWORK=${NETWORK:-123456}
+      - RPC_ACCESS=${RPC_ACCESS:-private}
+      - STATE_SYNC=${STATE_SYNC:-off}
+      - IP_MODE=${IP_MODE:-dynamic}
+      - PUBLIC_IP=${PUBLIC_IP:-}
+      - DB_DIR=${DB_DIR:-/odysseygo/db}
+      - LOG_LEVEL_NODE=${LOG_LEVEL_NODE:-info}
+      - LOG_LEVEL_DCHAIN=${LOG_LEVEL_DCHAIN:-info}
+      - INDEX_ENABLED=${INDEX_ENABLED:-true}
+      - ARCHIVAL_MODE=${ARCHIVAL_MODE:-false}
+      - ADMIN_API=${ADMIN_API:-false}
+      - ETH_DEBUG_RPC=${ETH_DEBUG_RPC:-true}
+      - NODE_INDEX=5
+    volumes:
+      - "./shared:/shared"
+      - "./data/data5/.odysseygo:/root/.odysseygo"
+      - "./data/data5/db:/odysseygo/db"
+      - "./logs/node5:/var/log/odysseygo"
+    ports:
+      - "9658:9658"  # RPC
+      - "9659:9659"  # P2P
+    command: ["/docker/entrypoint-multi-node.sh"]
+    depends_on:
+      key-generator:
+        condition: service_completed_successfully
+    networks:
+      - odyssey-multi
+    healthcheck:
+      test: >
+        curl -sf -H "Content-Type: application/json" -X POST \
+          --data '{"jsonrpc":"2.0","method":"eth_getBlockByNumber","params":["latest", true],"id":1}' \
+          http://127.0.0.1:9658/ext/bc/D/rpc || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+networks:
+  odyssey-multi:
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      driver: default
+      config:
+        - subnet: "fd00:dead:beef:3::/64"

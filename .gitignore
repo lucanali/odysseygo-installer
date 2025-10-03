@@ -3,6 +3,7 @@ docker/data/*
 
 docker/logs
 docker/logs/*
+docker/shared/
 
 docker/helper-notes
 
@@ -11,3 +12,5 @@ docker/.env*
 docker/*.zip
 
 .DS_Store
+
+data/
